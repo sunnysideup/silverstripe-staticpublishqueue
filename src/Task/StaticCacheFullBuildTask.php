@@ -2,6 +2,8 @@
 
 namespace SilverStripe\StaticPublishQueue\Task;
 
+use DateTime;
+use stdClass;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Dev\BuildTask;
@@ -60,8 +62,8 @@ class StaticCacheFullBuildTask extends BuildTask
                 $timestamp = strtotime($today . ' ' . $startTime);
                 $dayWord = 'today';
             }
-            $startAfter = (new \DateTime())->setTimestamp($timestamp);
-            $thisTimeTomorrow = (new \DateTime())->setTimestamp(strtotime($now . ' +1 day'))->getTimestamp();
+            $startAfter = (new DateTime())->setTimestamp($timestamp);
+            $thisTimeTomorrow = (new DateTime())->setTimestamp(strtotime($now . ' +1 day'))->getTimestamp();
 
             // sanity check that we are in the next 24 hours - prevents some weird stuff sneaking through
             if ($startAfter->getTimestamp() > $thisTimeTomorrow || $startAfter->getTimestamp() < $now->getTimestamp()) {
@@ -80,10 +82,10 @@ class StaticCacheFullBuildTask extends BuildTask
             $this->log(StaticCacheFullBuildJob::class . ' added to the queue for immediate processing');
         }
 
-        $job->setJobData(0, 0, false, new \stdClass(), [
+        $job->setJobData(0, 0, false, new stdClass(), [
             'Building static cache for full site',
         ]);
-        QueuedJobService::singleton()->queueJob($job, $startAfter ? $startAfter->format('Y-m-d H:i:s') : null);
+        QueuedJobService::singleton()->queueJob($job, $startAfter instanceof DateTime ? $startAfter->format('Y-m-d H:i:s') : null);
 
         return true;
     }

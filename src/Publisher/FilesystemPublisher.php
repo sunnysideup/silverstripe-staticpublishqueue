@@ -2,6 +2,7 @@
 
 namespace SilverStripe\StaticPublishQueue\Publisher;
 
+use InvalidArgumentException;
 use SilverStripe\Assets\Filesystem;
 use SilverStripe\Control\HTTPResponse;
 use function SilverStripe\StaticPublishQueue\PathToURL;
@@ -49,7 +50,7 @@ class FilesystemPublisher extends Publisher
     {
         $fileExtension = strtolower($fileExtension);
         if (! in_array($fileExtension, ['html', 'php'], true)) {
-            throw new \InvalidArgumentException(
+            throw new InvalidArgumentException(
                 sprintf(
                     'Bad file extension "%s" passed to %s::%s',
                     $fileExtension,
@@ -92,7 +93,7 @@ class FilesystemPublisher extends Publisher
     {
         Filesystem::removeFolder($this->getDestPath());
 
-        return file_exists($this->getDestPath()) ? false : true;
+        return !file_exists($this->getDestPath());
     }
 
     /**
@@ -130,13 +131,11 @@ class FilesystemPublisher extends Publisher
 
     public function getPublishedURLs(?string $dir = null, array &$result = []): array
     {
-        if ($dir === null) {
-            $dir = $this->getDestPath();
-        }
+        $dir ??= $this->getDestPath();
 
         $root = scandir($dir);
         foreach ($root as $fileOrDir) {
-            if (strpos($fileOrDir, '.') === 0) {
+            if (str_starts_with($fileOrDir, '.')) {
                 continue;
             }
             $fullPath = $dir . DIRECTORY_SEPARATOR . $fileOrDir;

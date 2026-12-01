@@ -2,9 +2,9 @@
 
 namespace SilverStripe\StaticPublishQueue\Extension\Publishable;
 
+use SilverStripe\Core\Extension;
 use SilverStripe\CMS\Model\VirtualPage;
 use SilverStripe\Control\Director;
-use SilverStripe\ORM\DataExtension;
 use SilverStripe\StaticPublishQueue\Contract\StaticallyPublishable;
 use SilverStripe\StaticPublishQueue\Contract\StaticPublishingTrigger;
 
@@ -18,11 +18,11 @@ use SilverStripe\StaticPublishQueue\Contract\StaticPublishingTrigger;
  *
  * @see SiteTreePublishingEngine
  */
-class PublishableSiteTree extends DataExtension implements StaticallyPublishable, StaticPublishingTrigger
+class PublishableSiteTree extends Extension implements StaticallyPublishable, StaticPublishingTrigger
 {
     public function getMyVirtualPages()
     {
-        return VirtualPage::get()->filter(['CopyContentFrom.ID' => $this->owner->ID]);
+        return VirtualPage::get()->filter(['CopyContentFrom.ID' => $this->getOwner()->ID]);
     }
 
     /**
@@ -68,19 +68,16 @@ class PublishableSiteTree extends DataExtension implements StaticallyPublishable
     public function objectsToDelete(array $context): array
     {
         $list = [];
-        switch ($context['action']) {
-            case 'unpublish':
-                // Trigger cache removal for this page.
-                $list[] = $this->getOwner();
-
-                // Trigger removal of the related virtual pages.
-                $virtuals = $this->getOwner()->getMyVirtualPages();
-                if ($virtuals->exists()) {
-                    foreach ($virtuals as $virtual) {
-                        $list[] = $virtual;
-                    }
+        if ($context['action'] == 'unpublish') {
+            // Trigger cache removal for this page.
+            $list[] = $this->getOwner();
+            // Trigger removal of the related virtual pages.
+            $virtuals = $this->getOwner()->getMyVirtualPages();
+            if ($virtuals->exists()) {
+                foreach ($virtuals as $virtual) {
+                    $list[] = $virtual;
                 }
-                break;
+            }
         }
         return $list;
     }

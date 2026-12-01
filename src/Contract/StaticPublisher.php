@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SilverStripe\StaticPublishQueue\Contract;
 
 interface StaticPublisher

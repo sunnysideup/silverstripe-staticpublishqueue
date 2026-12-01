@@ -2,7 +2,9 @@
 
 namespace SilverStripe\StaticPublishQueue\Extension\Engine;
 
-use SilverStripe\CMS\Model\SiteTreeExtension;
+use SilverStripe\Core\Extension;
+use stdClass;
+use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Core\Environment;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\StaticPublishQueue\Contract\StaticPublishingTrigger;
@@ -20,7 +22,7 @@ use Symbiote\QueuedJobs\Services\QueuedJobService;
  *
  * @see PublishableSiteTree
  */
-class SiteTreePublishingEngine extends SiteTreeExtension
+class SiteTreePublishingEngine extends Extension
 {
     /**
      * Queues the urls to be flushed into the queue.
@@ -73,7 +75,7 @@ class SiteTreePublishingEngine extends SiteTreeExtension
     }
 
     /**
-     * @param \SilverStripe\CMS\Model\SiteTree|null $original
+     * @param SiteTree|null $original
      */
     public function onAfterPublish(&$original)
     {
@@ -142,7 +144,7 @@ class SiteTreePublishingEngine extends SiteTreeExtension
             foreach ($this->toUpdate as $queueItem) {
                 $job = Injector::inst()->create(GenerateStaticCacheJob::class);
 
-                $jobData = new \stdClass();
+                $jobData = new stdClass();
                 $urls = $queueItem->urlsToCache();
                 ksort($urls);
                 $jobData->URLsToProcess = $urls;
@@ -160,7 +162,7 @@ class SiteTreePublishingEngine extends SiteTreeExtension
             foreach ($this->toDelete as $queueItem) {
                 $job = Injector::inst()->create(DeleteStaticCacheJob::class);
 
-                $jobData = new \stdClass();
+                $jobData = new stdClass();
                 $urls = $queueItem->urlsToCache();
                 ksort($urls);
                 $jobData->URLsToProcess = $urls;
