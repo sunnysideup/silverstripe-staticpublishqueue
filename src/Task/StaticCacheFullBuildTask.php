@@ -2,6 +2,10 @@
 
 namespace SilverStripe\StaticPublishQueue\Task;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputOption;
 use DateTime;
 use stdClass;
 use SilverStripe\Control\Director;
@@ -23,11 +27,10 @@ class StaticCacheFullBuildTask extends BuildTask
      * @param HTTPRequest $request
      * @return bool
      */
-    public function run($request): bool
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         $job = new StaticCacheFullBuildJob();
         $signature = $job->getSignature();
-
         // see if we already have this job in a queue
         $filter = [
             'Signature' => $signature,
@@ -36,9 +39,7 @@ class StaticCacheFullBuildTask extends BuildTask
                 QueuedJob::STATUS_INIT,
             ],
         ];
-
         $existing = DataList::create(QueuedJobDescriptor::class)->filter($filter)->first();
-
         if ($existing && $existing->exists()) {
             $this->log(sprintf(
                 'There is already a %s in the queue, added %s %s',
@@ -48,11 +49,10 @@ class StaticCacheFullBuildTask extends BuildTask
             ));
             return false;
         }
-
-        if ($request->getVar('startAfter')) {
+        if ($input->getOption('startAfter')) {
             $now = DBDatetime::now();
             $today = $now->Date();
-            $startTime = $request->getVar('startAfter');
+            $startTime = $input->getOption('startAfter');
 
             // move to tomorrow if the starttime has passed today
             if ($now->Time24() > $startTime) {
@@ -81,18 +81,22 @@ class StaticCacheFullBuildTask extends BuildTask
             $startAfter = null;
             $this->log(StaticCacheFullBuildJob::class . ' added to the queue for immediate processing');
         }
-
         $job->setJobData(0, 0, false, new stdClass(), [
             'Building static cache for full site',
         ]);
         QueuedJobService::singleton()->queueJob($job, $startAfter instanceof DateTime ? $startAfter->format('Y-m-d H:i:s') : null);
-
         return true;
+        return Command::SUCCESS;
     }
 
     protected function log($message)
     {
         $newLine = Director::is_cli() ? PHP_EOL : '<br>';
         echo $message . $newLine;
+    }
+
+    public function getOptions(): array
+    {
+        return [new InputOption('startAfter', null, InputOption::VALUE_NONE, 'do something specific')];
     }
 }
