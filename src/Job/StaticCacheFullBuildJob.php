@@ -75,9 +75,7 @@ class StaticCacheFullBuildJob extends Job
             }
         }
         if (empty($this->jobData->URLsToProcess)) {
-            $trimSlashes = function ($value) {
-                return trim($value, '/');
-            };
+            $trimSlashes = (fn($value) => trim($value, '/'));
             $this->jobData->publishedURLs = array_map($trimSlashes, Publisher::singleton()->getPublishedURLs());
             $this->jobData->ProcessedURLs = array_map($trimSlashes, $this->jobData->ProcessedURLs);
             $this->jobData->URLsToCleanUp = array_diff($this->jobData->publishedURLs, $this->jobData->ProcessedURLs);

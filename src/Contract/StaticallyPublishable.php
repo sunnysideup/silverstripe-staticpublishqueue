@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Interface for statically publishable objects. It does not define how change is
  * triggered, just that the implementing class has a family of URLs that it needs
@@ -9,7 +11,6 @@
  * implement this interface, and calling urlsToCache on these. This implies that
  * any URL should belong to just one object.
  */
-
 namespace SilverStripe\StaticPublishQueue\Contract;
 
 interface StaticallyPublishable

@@ -2,6 +2,7 @@
 
 namespace SilverStripe\StaticPublishQueue;
 
+use SilverStripe\Model\ArrayData;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPApplication;
 use SilverStripe\Control\HTTPRequestBuilder;
@@ -14,7 +15,6 @@ use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBDatetime;
 use SilverStripe\ORM\FieldType\DBField;
 use SilverStripe\StaticPublishQueue\Contract\StaticPublisher;
-use SilverStripe\View\ArrayData;
 use SilverStripe\View\Requirements;
 use SilverStripe\View\Requirements_Backend;
 use SilverStripe\View\SSViewer;
@@ -81,11 +81,11 @@ abstract class Publisher implements StaticPublisher
             $request = HTTPRequestBuilder::createFromVariables(
                 [
                     '_SERVER' => [
-                        'REQUEST_URI' => isset($urlParts['path']) ? $urlParts['path'] : '',
+                        'REQUEST_URI' => $urlParts['path'] ?? '',
                         'REQUEST_METHOD' => 'GET',
                         'REMOTE_ADDR' => '127.0.0.1',
                         'HTTPS' => $urlParts['scheme'] === 'https' ? 'on' : 'off',
-                        'QUERY_STRING' => isset($urlParts['query']) ? $urlParts['query'] : '',
+                        'QUERY_STRING' => $urlParts['query'] ?? '',
                         'REQUEST_TIME' => DBDatetime::now()->getTimestamp(),
                         'REQUEST_TIME_FLOAT' => (float) DBDatetime::now()->getTimestamp(),
                         'HTTP_HOST' => $urlParts['host'],
@@ -108,8 +108,8 @@ abstract class Publisher implements StaticPublisher
                     )
                 );
             }
-        } catch (HTTPResponse_Exception $e) {
-            $response = $e->getResponse();
+        } catch (HTTPResponse_Exception $httpResponseException) {
+            $response = $httpResponseException->getResponse();
         } finally {
             // restore backends
             SSViewer::set_themes($origThemes);
@@ -144,7 +144,7 @@ abstract class Publisher implements StaticPublisher
         ];
 
         foreach ($response->getHeaders() as $header => $value) {
-            if (! in_array($header, ['cache-control'], true)) {
+            if ($header !== 'cache-control') {
                 $cacheConfig['headers'][] = sprintf('%s: %s', $header, $value);
             }
         }

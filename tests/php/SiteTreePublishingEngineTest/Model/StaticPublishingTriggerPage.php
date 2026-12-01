@@ -4,7 +4,8 @@ namespace SilverStripe\StaticPublishQueue\Test\SiteTreePublishingEngineTest\Mode
 
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Dev\TestOnly;
-use SilverStripe\ORM\ArrayList;
+
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\StaticPublishQueue\Contract\StaticPublishingTrigger;
 
 class StaticPublishingTriggerPage extends SiteTree implements TestOnly, StaticPublishingTrigger
