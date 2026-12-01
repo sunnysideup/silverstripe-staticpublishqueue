@@ -22,8 +22,8 @@
   ],
   "require": {
     "ext-zlib": "*",
-    "silverstripe/recipe-cms": "^4.0 || ^5.0",
-    "symbiote/silverstripe-queuedjobs": "*"
+    "silverstripe/recipe-cms": "^6.0",
+    "symbiote/silverstripe-queuedjobs": "^6.0"
   },
   "require-dev": {
     "squizlabs/php_codesniffer": "^3"
