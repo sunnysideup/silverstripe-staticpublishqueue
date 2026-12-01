@@ -9,7 +9,6 @@ use Symfony\Component\Console\Input\InputOption;
 use DateTime;
 use stdClass;
 use SilverStripe\Control\Director;
-use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\FieldType\DBDatetime;
@@ -20,12 +19,17 @@ use Symbiote\QueuedJobs\Services\QueuedJobService;
 
 class StaticCacheFullBuildTask extends BuildTask
 {
+    protected static string $commandName = 'StaticCacheFullBuildTask';
+
+    protected string $title = 'Static cache full build';
+
+    protected static string $description = 'Queues a StaticCacheFullBuildJob';
+
     /**
      * Queue up a StaticCacheFullBuildJob
      * Check for startAfter param and do some sanity checking
      *
-     * @param HTTPRequest $request
-     * @return bool
+     * @return int
      */
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
@@ -47,7 +51,7 @@ class StaticCacheFullBuildTask extends BuildTask
                 $existing->Created,
                 $existing->StartAfter ? 'and set to start after ' . $existing->StartAfter : ''
             ));
-            return false;
+            return Command::FAILURE;
         }
         if ($input->getOption('startAfter')) {
             $now = DBDatetime::now();
@@ -68,7 +72,7 @@ class StaticCacheFullBuildTask extends BuildTask
             // sanity check that we are in the next 24 hours - prevents some weird stuff sneaking through
             if ($startAfter->getTimestamp() > $thisTimeTomorrow || $startAfter->getTimestamp() < $now->getTimestamp()) {
                 $this->log('Invalid startAfter parameter passed. Please ensure the time format is HHmm e.g. 1300');
-                return false;
+                return Command::FAILURE;
             }
 
             $this->log(sprintf(
@@ -85,7 +89,6 @@ class StaticCacheFullBuildTask extends BuildTask
             'Building static cache for full site',
         ]);
         QueuedJobService::singleton()->queueJob($job, $startAfter instanceof DateTime ? $startAfter->format('Y-m-d H:i:s') : null);
-        return true;
         return Command::SUCCESS;
     }
 
@@ -97,6 +100,6 @@ class StaticCacheFullBuildTask extends BuildTask
 
     public function getOptions(): array
     {
-        return [new InputOption('startAfter', null, InputOption::VALUE_NONE, 'do something specific')];
+        return [new InputOption('startAfter', null, InputOption::VALUE_REQUIRED, 'do something specific')];
     }
 }

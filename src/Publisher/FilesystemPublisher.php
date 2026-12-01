@@ -228,9 +228,9 @@ class FilesystemPublisher extends Publisher
     {
         //we keep the html file for now ... so use second parameter to achieve this.
         $publishPathGZipped = $publishPath . '.gz';
-        exec('rm ' . $publishPathGZipped . ' -rf');
-        exec('gzip ' . $publishPath);
-        exec('chmod 0777 ' . $publishPathGZipped);
+        exec('rm ' . escapeshellarg($publishPathGZipped) . ' -rf');
+        exec('gzip ' . escapeshellarg($publishPath));
+        exec('chmod 0777 ' . escapeshellarg($publishPathGZipped));
 
         return $publishPathGZipped;
     }
